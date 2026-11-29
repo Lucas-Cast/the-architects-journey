@@ -1,0 +1,85 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String         @id @default(uuid())
+  email     String         @unique
+  name      String
+  password  String?
+  character Int?
+  deletedAt DateTime?
+  createdAt DateTime       @default(now())
+  updatedAt DateTime       @updatedAt
+  providers AuthProvider[]
+  attempts  Attempt[]
+}
+
+model AuthProvider {
+  id         String  @id @default(uuid())
+  userId     String
+  provider   String
+  providerId String?
+  user       User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerId])
+}
+
+// The first scenario models a steady request rate and a budget.
+model Phase {
+  id                       String    @id @default(uuid())
+  title                    String
+  description              String
+  minimumRequestsPerMinute Int
+  maximumBudget            Int
+  attempts                 Attempt[]
+}
+
+// Properties depend on type. For a server, for example:
+// { "requestsPerMinute": 500 }. The backend must validate each type's shape.
+model Component {
+  id          String        @id @default(uuid())
+  name        String
+  description String
+  type        String
+  cost        Int
+  properties  Json
+  items       AttemptItem[]
+}
+
+model Attempt {
+  id       String        @id @default(uuid())
+  phaseId  String
+  playerId String
+  player   User          @relation(fields: [playerId], references: [id])
+  phase    Phase         @relation(fields: [phaseId], references: [id])
+  items    AttemptItem[]
+}
+
+model AttemptItem {
+  id             String       @id @default(uuid())
+  attemptId      String
+  componentId    String
+  // Replicas share the same configuration, responsibility and connections.
+  quantity       Int
+  responsibility String?
+  configuration  Json?
+  attempt        Attempt      @relation(fields: [attemptId], references: [id])
+  component      Component    @relation(fields: [componentId], references: [id])
+  outgoing       Connection[] @relation("ConnectionSource")
+  incoming       Connection[] @relation("ConnectionTarget")
+}
+
+// Both endpoints must belong to the same attempt; validate this in the backend.
+model Connection {
+  id           String      @id @default(uuid())
+  sourceItemId String
+  targetItemId String
+  sourceItem   AttemptItem @relation("ConnectionSource", fields: [sourceItemId], references: [id])
+  targetItem   AttemptItem @relation("ConnectionTarget", fields: [targetItemId], references: [id])
+}

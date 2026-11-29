@@ -27,6 +27,18 @@
 
 ## Project setup
 
+The backend uses PostgreSQL and Prisma. Copy `.env.example` to `.env`, set
+`DATABASE_URL`, then install dependencies and apply the migrations:
+
+```bash
+npm install
+npm run db:migrate
+```
+
+For an existing deployment, apply committed migrations with `npm run db:deploy`.
+The SQL migration creates the new schema; it does not transfer existing MongoDB
+users or OAuth providers. Those records require a separate data migration.
+
 ```bash
 $ npm install
 ```

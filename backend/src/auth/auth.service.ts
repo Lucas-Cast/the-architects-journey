@@ -1,8 +1,8 @@
 import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { JwtService } from '@nestjs/jwt'
 import * as bcrypt from 'bcrypt'
-import { AuthProviderName } from '../users/schemas/auth-provider.schema'
-import { UsersService } from '../users/users.service'
+import { AuthProviderName } from '../modules/users/schemas/auth-provider.schema'
+import { UsersService } from '../modules/users/users.service'
 import { AuthenticatedUserDto } from './dto/authenticated-user.dto'
 
 @Injectable()

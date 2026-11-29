@@ -2,7 +2,7 @@ import { Injectable, UnauthorizedException } from '@nestjs/common'
 import { ConfigService } from '@nestjs/config'
 import { PassportStrategy } from '@nestjs/passport'
 import { Profile, Strategy } from 'passport-google-oauth20'
-import { AuthProviderName } from '../../users/schemas/auth-provider.schema'
+import { AuthProviderName } from '../../modules/users/schemas/auth-provider.schema'
 import { AuthService } from '../auth.service'
 import { AuthenticatedUserDto } from '../dto/authenticated-user.dto'
 
